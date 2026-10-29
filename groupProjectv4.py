@@ -4,17 +4,29 @@
     Names: Sumaya Mohamed, Andre Nguyen, Theodore Bervoski
 """
 import random
+import os # This is required to delete printed text
 
-reputation = 0
-day = 1
-while True:
-    # Title Screen
+def TitleScreen():
     print("==================================================")
     print("          LEGENDS OF THE TEXT EXCALIBUR           ")
     print("==================================================")
-    print("             > Press ENTER to Play <              ")
-    input()
-    # Introduction
+    print("1 - Play")
+    print("2 - Placeholder")
+    print("")
+    answered = False
+    while answered == False:
+        userInput = input("> ")
+        if userInput == "1":
+            os.system("cls" if os.name == "nt" else "clear") # This line of code clears the ENTIRE terminal https://stackoverflow.com/questions/2084508/clear-the-terminal-in-python\
+            answered = True
+            introduction()
+        elif userInput == "2":
+            print("Does nothing lol")
+        else:
+            print("Invalid Response")
+
+def introduction():
+    global reputation
     print("In a world where legends are born, there is a mythical")
     print("blade of absolute power that hides within. The Text Excalibur.")
     print("It is said that whoever wields this sword will receive immense")
@@ -26,7 +38,7 @@ while True:
     print("==================================================")
     print("Press ENTER to begin your journey...")
     input()
-    print("")
+    os.system("cls" if os.name == "nt" else "clear")
     print("+----------------+")
     print("|     Day 1      |")
     print("+----------------+")
@@ -39,7 +51,8 @@ while True:
     print("==================================================")
     print("Press ENTER to continue...")
     input()
-    print("")
+    os.system("cls" if os.name == "nt" else "clear")
+    # Prologue Scenario 1
     print("You packed your belongings and set out on a journey to find the Text")
     print("Excalibur. As you walk through the forest, you see a group of bandits")
     print("harassing a poor, helpless villager.")
@@ -70,7 +83,8 @@ while True:
     print("==================================================")
     print("Press ENTER to continue...")
     input()
-    print("")
+    os.system("cls" if os.name == "nt" else "clear")
+    # Prologue Secnario 2
     print("You entered a dungeon and managed to survive all the traps as you navigate")
     print("through the vast maze. On the final room, the Text Excalibur radiates brightly")
     print("as sunlight from the roof shines on it. However, there is a helpless ancient knight")
@@ -98,6 +112,7 @@ while True:
     print("==================================================")
     print("Press ENTER to continue...")
     input()
+    os.system("cls" if os.name == "nt" else "clear")
     # After Receiving the Excalibur
     print("You approached the Text Excalibur and pulled it out of the stone.")
     print("You had officially become the legend you always dreamed of. Now it is your choice on")
@@ -108,17 +123,21 @@ while True:
     print("==================================================")
     print("Press ENTER to continue your journey...")
     input()
+    os.system("cls" if os.name == "nt" else "clear")
+    scenarioPicker()
+
+def scenarioPicker():
+    global day
+    global reputation
     day += 1
-    '''
-The while loop below is the day system. 
-    '''
     while day < 7:
+        # Day
         print("+----------------+")
         print(f"|     Day {day}      |")
         print("+----------------+")
-        numbersOfScenarios = random.randint(3, 5) 
-        scenarioEncountered = 0
-        while scenarioEncountered != numbersOfScenarios: 
+        numbersOfScenarios = random.randint(3, 5) # Picks how many scenarios the user will encounter on this day
+        scenarioEncountered = 0 # Counts how many scenarios the user has encountered
+        while scenarioEncountered != numbersOfScenarios:  
             randomScenario = random.randint(1, 22) 
             if randomScenario == 1: 
                 print("\nA wizard can't open a jar of pickles. He wants Excalibur.")
@@ -448,6 +467,8 @@ The while loop below is the day system.
                         reputation -= 10
                         print(f"Your reputation has decreased. Current reputation: {reputation}")
                         answered = True
+                    else:
+                        print("Invalid Response")
             elif randomScenario == 15:
                 print("\nThe arrogant crown prince falls asleep exposed on a public park bench.")
                 print("Which option will you choose?")
@@ -638,9 +659,13 @@ The while loop below is the day system.
             print("==================================================")
             print("Press ENTER to continue...")
             input()
-            print("")
+            os.system("cls" if os.name == "nt" else "clear")
             scenarioEncountered += 1 # This variable remains at the end of this while loop
         day += 1
+    ending()
+
+def ending():
+    global reputation
     print("+----------------+")
     print("|     Day 7      |")
     print("+----------------+")
@@ -672,10 +697,12 @@ The while loop below is the day system.
     print("========================================================")
     print("Press ENTER to continue...")
     input()
-    print("")
-    print("")
-    print("")
-    print("")
+    os.system("cls" if os.name == "nt" else "clear")
+    TitleScreen()
+
+knightBossfight(): # WIP
     print("")
 
-
+day: int = 1
+reputation: int = 1
+TitleScreen()
