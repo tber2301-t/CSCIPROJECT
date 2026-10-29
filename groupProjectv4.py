@@ -8,6 +8,11 @@
 
     Testing Tips:
     Ctrl + C: Stops the program
+
+    Toolbox:
+    os.system("cls" if os.name == "nt" else "clear") | Use this to clear the terminal
+    os.system("afplay [soundname].mp3 &") | Plays the sound
+    
 """
 import random
 import os # This is required to delete printed text and play sound effects
@@ -24,6 +29,7 @@ def TitleScreen():
     time.sleep(1)
     print("1 - Play")
     print("2 - Placeholder")
+    print("3 - Credits")
     print("")
     answered = False
     while answered == False:
@@ -717,11 +723,21 @@ def ending():
 
 def battle(): # WIP
     global knightBattle
+    global bob
     if knightBattle == True:
         print("")
+    elif bob == False:
+        print("")
+    else:
+        print("error")
+
+def bossMusic():
+    global knightBattle
+    global bob
 
 day: int = 1
 reputation: int = 1
 knightBattle: bool = False
+bob: bool = False
 
 TitleScreen()
