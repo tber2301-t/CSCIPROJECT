@@ -1,15 +1,27 @@
 """
-    CSCI-1011 Group Project I: Text Excalibur Adventure
+    CSCI-1011 Group Project II: Text Excalibur Adventure
     Instructor: Daniel Runningen
     Names: Sumaya Mohamed, Andre Nguyen, Theodore Bervoski
+    
+    Sources:
+    Terminal Clearing - https://stackoverflow.com/questions/2084508/clear-the-terminal-in-python\ 
+
+    Testing Tips:
+    Ctrl + C: Stops the program
 """
 import random
-import os # This is required to delete printed text
+import os # This is required to delete printed text and play sound effects
+import time
 
 def TitleScreen():
+    global day
+    global reputation
+    day = 1
+    reputation = 1
     print("==================================================")
     print("          LEGENDS OF THE TEXT EXCALIBUR           ")
     print("==================================================")
+    time.sleep(1)
     print("1 - Play")
     print("2 - Placeholder")
     print("")
@@ -17,13 +29,16 @@ def TitleScreen():
     while answered == False:
         userInput = input("> ")
         if userInput == "1":
-            os.system("cls" if os.name == "nt" else "clear") # This line of code clears the ENTIRE terminal https://stackoverflow.com/questions/2084508/clear-the-terminal-in-python\
+            os.system("cls" if os.name == "nt" else "clear")
             answered = True
             introduction()
         elif userInput == "2":
             print("Does nothing lol")
         else:
             print("Invalid Response")
+
+def s_print(): # Placeholder
+    print("")
 
 def introduction():
     global reputation
@@ -700,9 +715,13 @@ def ending():
     os.system("cls" if os.name == "nt" else "clear")
     TitleScreen()
 
-knightBossfight(): # WIP
-    print("")
+def battle(): # WIP
+    global knightBattle
+    if knightBattle == True:
+        print("")
 
 day: int = 1
 reputation: int = 1
+knightBattle: bool = False
+
 TitleScreen()
