@@ -6,7 +6,7 @@
     Sources:
     Terminal Clearing - https://stackoverflow.com/questions/2084508/clear-the-terminal-in-python\ 
     import Time - https://docs.python.org/3/library/time.html
-    playsound3 - 11
+    playsound3 - https://pypi.org/project/playsound3/
     pathlib - https://docs.python.org/3/library/pathlib.html 
 
     Testing Tips:
@@ -26,6 +26,7 @@ import random
 import os # This is required to delete printed text
 import time
 from pathlib import Path
+from playsound3 import playsound
 
 pathDir = Path(__file__).resolve().parent # This creates an automatic pathway that allows the program to play a sound
 
