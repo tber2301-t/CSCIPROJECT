@@ -25,8 +25,8 @@
 import random
 import os # This is required to delete printed text
 import time
-from playsound3 import playsound
 from pathlib import Path
+from playsound3 import playsound
 
 pathDir = Path(__file__).resolve().parent # This creates an automatic pathway that allows the program to play a sound
 
@@ -350,7 +350,10 @@ def run_scenario(random_scenario: int):  # this function is basically responsibl
                 print(outcome)
                 reputation += reputation_change
                 print(f"Your reputation has decreased. Current reputation: {reputation}")
-                playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                try:
+                    playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                except:
+                    pass
 
             elif random_scenario == 3:
                 print(outcome)
@@ -358,10 +361,17 @@ def run_scenario(random_scenario: int):  # this function is basically responsibl
                 if user_input == "1":
                     reputation += reputation_change
                     print(f"Your reputation has increased! Current reputation: {reputation}")
+                    try:
+                        playsound(f"{pathDir}/ReputationIncreased", block=False)
+                    except:
+                        pass
                 else:
                     reputation += reputation_change
                     print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    try:
+                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    except:
+                        pass
 
             elif random_scenario == 4:
                 print(outcome)
@@ -369,10 +379,17 @@ def run_scenario(random_scenario: int):  # this function is basically responsibl
                 if user_input == "1":
                     reputation += reputation_change
                     print(f"Your reputation has increased! Current reputation: {reputation}")
+                    try:
+                        playsound(f"{pathDir}/ReputationIncreased", block=False)
+                    except:
+                        pass
                 else:
                     reputation += reputation_change
                     print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    try:
+                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    except:
+                        pass
 
             elif random_scenario == 6 and user_input == "3":
                 print(outcome)
@@ -386,6 +403,10 @@ def run_scenario(random_scenario: int):  # this function is basically responsibl
 
                 if user_input == "1":
                     print(f"Your reputation has increased! Current reputation: {reputation}")
+                    try:
+                        playsound(f"{pathDir}/ReputationIncreased", block=False)
+                    except:
+                        pass
                 else:
                     print(f"Your reputation has decreased. Current reputation: {reputation}")
                     playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
@@ -396,19 +417,32 @@ def run_scenario(random_scenario: int):  # this function is basically responsibl
 
                 if user_input == "1":
                     print(f"Your reputation has increased! Current reputation: {reputation}")
+                    try:
+                        playsound(f"{pathDir}/ReputationIncreased", block=False)
+                    except:
+                        pass
                 else:
                     print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-
+                    try:
+                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    except:
+                        pass
             elif random_scenario == 9:
                 print(outcome)
                 reputation += reputation_change
 
                 if user_input == "1":
                     print(f"Your reputation has increased! Current reputation: {reputation}")
+                    try:
+                        playsound(f"{pathDir}/ReputationIncreased", block=False)
+                    except:
+                        pass
                 else:
                     print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    try:
+                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    except:
+                        pass
 
             elif random_scenario == 10:
                 print(outcome)
@@ -416,9 +450,16 @@ def run_scenario(random_scenario: int):  # this function is basically responsibl
 
                 if user_input == "1":
                     print(f"Your reputation has increased! Current reputation: {reputation}")
+                    try:
+                        playsound(f"{pathDir}/ReputationIncreased", block=False)
+                    except:
+                        pass
                 else:
                     print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    try:
+                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    except:
+                        pass
 
             elif random_scenario == 11:
                 print(outcome)
@@ -426,9 +467,16 @@ def run_scenario(random_scenario: int):  # this function is basically responsibl
 
                 if user_input == "1":
                     print(f"Your reputation has increased! Current reputation: {reputation}")
+                    try:
+                        playsound(f"{pathDir}/ReputationIncreased", block=False)
+                    except:
+                        pass
                 else:
                     print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    try:
+                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    except:
+                        pass
 
             elif random_scenario == 12:
                 print(outcome)
@@ -436,9 +484,16 @@ def run_scenario(random_scenario: int):  # this function is basically responsibl
 
                 if user_input == "1":
                     print(f"Your reputation has increased! Current reputation: {reputation}")
+                    try:
+                        playsound(f"{pathDir}/ReputationIncreased", block=False)
+                    except:
+                        pass
                 else:
                     print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    try:
+                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    except:
+                        pass
 
             elif random_scenario == 13:
                 print(outcome)
@@ -446,9 +501,16 @@ def run_scenario(random_scenario: int):  # this function is basically responsibl
 
                 if user_input == "1":
                     print(f"Your reputation has increased! Current reputation: {reputation}")
+                    try:
+                        playsound(f"{pathDir}/ReputationIncreased", block=False)
+                    except:
+                        pass
                 else:
                     print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    try:
+                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    except:
+                        pass
 
             elif random_scenario == 14:
                 print(outcome)
@@ -456,9 +518,16 @@ def run_scenario(random_scenario: int):  # this function is basically responsibl
 
                 if user_input == "1":
                     print(f"Your reputation has increased! Current reputation: {reputation}")
+                    try:
+                        playsound(f"{pathDir}/ReputationIncreased", block=False)
+                    except:
+                        pass
                 else:
                     print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    try:
+                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    except:
+                        pass
 
             elif random_scenario == 15 and user_input == "3":
                 print(outcome)
@@ -471,9 +540,16 @@ def run_scenario(random_scenario: int):  # this function is basically responsibl
 
                 if user_input == "1":
                     print(f"Your reputation has increased! Current reputation: {reputation}")
+                    try:
+                        playsound(f"{pathDir}/ReputationIncreased", block=False)
+                    except:
+                        pass
                 else:
                     print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    try:
+                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    except:
+                        pass
 
             elif random_scenario == 17:
                 print(outcome)
@@ -481,9 +557,16 @@ def run_scenario(random_scenario: int):  # this function is basically responsibl
 
                 if user_input == "1":
                     print(f"Your reputation has increased! Current reputation: {reputation}")
+                    try:
+                        playsound(f"{pathDir}/ReputationIncreased", block=False)
+                    except:
+                        pass
                 else:
                     print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    try:
+                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    except:
+                        pass
 
             elif random_scenario == 18:
                 print(outcome)
@@ -491,9 +574,16 @@ def run_scenario(random_scenario: int):  # this function is basically responsibl
 
                 if user_input == "1":
                     print(f"Your reputation has increased! Current reputation: {reputation}")
+                    try:
+                        playsound(f"{pathDir}/ReputationIncreased", block=False)
+                    except:
+                        pass
                 else:
                     print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    try:
+                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    except:
+                        pass
 
             elif random_scenario == 19:
                 print(outcome)
@@ -501,9 +591,16 @@ def run_scenario(random_scenario: int):  # this function is basically responsibl
 
                 if user_input == "1":
                     print(f"Your reputation has increased! Current reputation: {reputation}")
+                    try:
+                        playsound(f"{pathDir}/ReputationIncreased", block=False)
+                    except:
+                        pass
                 else:
                     print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    try:
+                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    except:
+                        pass
 
             elif random_scenario == 20:
                 print(outcome)
@@ -511,9 +608,16 @@ def run_scenario(random_scenario: int):  # this function is basically responsibl
 
                 if user_input == "1":
                     print(f"Your reputation has increased! Current reputation: {reputation}")
+                    try:
+                        playsound(f"{pathDir}/ReputationIncreased", block=False)
+                    except:
+                        pass
                 else:
                     print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    try:
+                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    except:
+                        pass
 
             elif random_scenario == 21:
                 print(outcome)
@@ -521,9 +625,16 @@ def run_scenario(random_scenario: int):  # this function is basically responsibl
 
                 if user_input == "1":
                     print(f"Your reputation has increased! Current reputation: {reputation}")
+                    try:
+                        playsound(f"{pathDir}/ReputationIncreased", block=False)
+                    except:
+                        pass
                 elif user_input == "2":
                     print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    try:
+                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    except:
+                        pass
                 else:
                     print("Your reputation did not change")
 
@@ -533,9 +644,16 @@ def run_scenario(random_scenario: int):  # this function is basically responsibl
 
                 if user_input == "1":
                     print(f"Your reputation has increased! Current reputation: {reputation}")
+                    try:
+                        playsound(f"{pathDir}/ReputationIncreased", block=False)
+                    except:
+                        pass
                 else:
                     print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    try:
+                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    except:
+                        pass
 
             else:
                 print(outcome)
@@ -543,9 +661,16 @@ def run_scenario(random_scenario: int):  # this function is basically responsibl
 
                 if reputation_change > 0:
                     print(f"Your reputation has increased! Current reputation: {reputation}")
+                    try:
+                        playsound(f"{pathDir}/ReputationIncreased", block=False)
+                    except:
+                        pass
                 elif reputation_change < 0:
                     print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    try:
+                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    except:
+                        pass
                 else:
                     print("Your reputation has not changed.")
 
@@ -690,7 +815,10 @@ def introduction():
             reputation += 10
             sleep(2)
             print(f"Your reputation has increased! Current reputation: {reputation}")
-            playsound(f"{pathDir}/ReputationIncreased.mp3", block=False)
+            try:
+                playsound(f"{pathDir}/ReputationIncreased.mp3", block=False)
+            except:
+                pass
             answered = True
         elif userInput == "2":
             slowPrint("You decide to ignore the situation and continue on your journey, leaving the villager to fend for themselves.")
@@ -702,7 +830,10 @@ def introduction():
             reputation -= 10
             sleep(2)
             print(f"Your reputation has decreased. Current reputation: {reputation}")
-            playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+            try:
+                playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+            except:
+                pass
             answered = True
         else:
             print("Invalid Response")
@@ -730,7 +861,10 @@ def introduction():
             reputation += 10
             sleep(2)
             print(f"Your reputation has increased! Current reputation: {reputation}")
-            playsound(f"{pathDir}/ReputationIncreased.mp3", block=False)
+            try:
+                playsound(f"{pathDir}/ReputationIncreased.mp3", block=False)
+            except:
+                pass
             answered = True
         elif userInput == "2":
             global knightBattle
@@ -738,7 +872,10 @@ def introduction():
             reputation -= 30
             sleep(2)
             print(f"Your reputation has decreased. Current reputation: {reputation}")
-            playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+            try:
+                playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+            except:
+                pass
             answered = True
             knightBattle = True
             sleep(2)
@@ -846,7 +983,7 @@ def battle(): # WIP
                         playerDamage = random.randint(100, 200)
                         knightDamage = random.randint(10, 25)
                         slowPrint(f"You struck the knight with a dagger, dealing {playerDamage} damage.")
-                        knight-= playerDamage
+                        knightHP -= playerDamage
                         if knightHP > 0:
                             slowPrint(f"The knight quickly recovers and retaliates with a powerful strike, dealing {knightDamage} damage to you.")
                             playerHP -= knightDamage
@@ -885,7 +1022,10 @@ def battle(): # WIP
                         sleep(2)
                         reputation += 20
                         print(f"Your reputation has increased! Current reputation: {reputation}")
-                        playsound(f"{pathDir}/ReputationIncreased.mp3", block=False)
+                        try:
+                            playsound(f"{pathDir}/ReputationIncreased.mp3", block=False)
+                        except:
+                            pass
                         knightDefeated = True
                         knightBattle = False
                     time.sleep(3)
@@ -930,17 +1070,27 @@ def battle(): # WIP
                 knightDefeated = True
                 reputation -= 20
                 print(f"Your reputation has decreased. Current reputation: {reputation}")
-                playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                try:
+                    playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                except:
+                    pass
                 time.sleep(3)
     if bob == True:
         print("")
 
 def bossMessage():
-    print("")
-
-def bossMusic():
-    global knightBattle
-    global bob
+    if knightBattle == True:
+        knightMessageRNG = random.randint(1, 5)
+        if knightMessageRNG == 1:
+            print("The dungeon rumbles...")
+        elif knightMessageRNG == 2:
+            print("The knight emits a menacing growl...")
+        elif knightMessageRNG == 3:
+            print("The knight's eyes glow with an eerie light...")
+        elif knightMessageRNG == 4:
+            print("The knight's armor creaks as it prepares to attack...")
+        elif knightMessageRNG == 5:
+            print("The glowing excalibur behind the knight radiates its shining armor...")
 
 def death():
     global day
@@ -949,11 +1099,11 @@ def death():
     global bob
     knightBattle = False
     bob = False
-    print("You have been defeated in battle, and your journey has come to an end. Your name will be remembered as a cautionary tale, a warning to those who would seek power without considering the consequences.")
-    sleep(5)
+    slowPrint("You have been defeated in battle, and your journey has come to an end. Your name will be remembered as a cautionary tale, a warning to those who would seek power without considering the consequences.")
+    sleep(2)
     print("")
-    print("...YOU DIED")
-    sleep(5)
+    slowPrint("...YOU DIED", 0.1)
+    sleep(2)
     print("")
     print("1 - Restart")
     print("2 - Back to Title Screen")
@@ -978,6 +1128,7 @@ skipTime: bool = False
 knightBattle: bool = False
 bob: bool = False
 
+os.system("cls" if os.name == "nt" else "clear")
 print("Skip time.sleep()?")
 print("1 - Yes")
 print("2 - No")
@@ -991,4 +1142,5 @@ while answered == False:
         answered = True
     else:
         print("Invalid Response")
+os.system("cls" if os.name == "nt" else "clear")
 TitleScreen()
