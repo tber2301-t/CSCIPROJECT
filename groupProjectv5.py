@@ -1078,11 +1078,18 @@ def battle(): # WIP
         print("")
 
 def bossMessage():
-    print("")
-
-def bossMusic():
-    global knightBattle
-    global bob
+    if knightBattle == True:
+        knightMessageRNG = random.randint(1, 5)
+        if knightMessageRNG == 1:
+            print("The dungeon rumbles...")
+        elif knightMessageRNG == 2:
+            print("The knight emits a menacing growl...")
+        elif knightMessageRNG == 3:
+            print("The knight's eyes glow with an eerie light...")
+        elif knightMessageRNG == 4:
+            print("The knight's armor creaks as it prepares to attack...")
+        elif knightMessageRNG == 5:
+            print("The glowing excalibur behind the knight radiates its shining armor...")
 
 def death():
     global day
@@ -1091,11 +1098,11 @@ def death():
     global bob
     knightBattle = False
     bob = False
-    print("You have been defeated in battle, and your journey has come to an end. Your name will be remembered as a cautionary tale, a warning to those who would seek power without considering the consequences.")
-    sleep(5)
+    slowPrint("You have been defeated in battle, and your journey has come to an end. Your name will be remembered as a cautionary tale, a warning to those who would seek power without considering the consequences.")
+    sleep(2)
     print("")
-    print("...YOU DIED")
-    sleep(5)
+    slowPrint("...YOU DIED", 0.1)
+    sleep(2)
     print("")
     print("1 - Restart")
     print("2 - Back to Title Screen")
