@@ -982,7 +982,7 @@ def battle(): # WIP
                         playerDamage = random.randint(100, 200)
                         knightDamage = random.randint(10, 25)
                         slowPrint(f"You struck the knight with a dagger, dealing {playerDamage} damage.")
-                        knight-= playerDamage
+                        knightHP -= playerDamage
                         if knightHP > 0:
                             slowPrint(f"The knight quickly recovers and retaliates with a powerful strike, dealing {knightDamage} damage to you.")
                             playerHP -= knightDamage
@@ -1127,6 +1127,7 @@ skipTime: bool = False
 knightBattle: bool = False
 bob: bool = False
 
+os.system("cls" if os.name == "nt" else "clear")
 print("Skip time.sleep()?")
 print("1 - Yes")
 print("2 - No")
@@ -1140,4 +1141,5 @@ while answered == False:
         answered = True
     else:
         print("Invalid Response")
+os.system("cls" if os.name == "nt" else "clear")
 TitleScreen()
