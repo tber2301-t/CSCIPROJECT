@@ -25,8 +25,10 @@ import random
 import os # This is required to delete printed text
 import time
 from pathlib import Path
-from playsound3 import playsound 
-
+try:
+    from playsound3 import playsound
+except:
+    pass
 pathDir = Path(__file__).resolve().parent # This creates an automatic pathway that allows the program to play a sound
 
 # ============================================================
@@ -394,7 +396,10 @@ def run_scenario(random_scenario: int):  # this function is basically responsibl
                 print(outcome)
                 reputation += reputation_change
                 print(f"Your reputation has significantly decreased. Current reputation: {reputation}")
-                playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                try:
+                    playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                except:
+                    pass
 
             elif random_scenario == 7:
                 print(outcome)
@@ -408,7 +413,10 @@ def run_scenario(random_scenario: int):  # this function is basically responsibl
                         pass
                 else:
                     print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    try:
+                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+                    except:
+                        pass
 
             elif random_scenario == 8:
                 print(outcome)
@@ -1127,7 +1135,10 @@ skipTime: bool = False
 knightBattle: bool = False
 bob: bool = False
 
-playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+try:
+    playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
+except:
+    pass
 os.system("cls" if os.name == "nt" else "clear")
 print("Skip time.sleep()?")
 print("1 - Yes")
