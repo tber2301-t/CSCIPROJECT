@@ -17,7 +17,6 @@
     playsound(f"{pathDir}/[sound]", block=[bool]) | [sound] is the name of the sound file and [bool] is whether the program should be paused to play the sound or play in background as it continues running (Usually we put this to False).
     sPrint(String, float speed) | The lower the increment, the faster the line prints
     sleep(seconds) | The reason why I want you to use this instead of time.sleep() is so that if the user prefers not to wait, then they can skip it
-
     IMPORTANT NOTES:
     Before running this program, make sure you have already typed in "pip install playsound3", unless you don't want sound for better experience.
 
@@ -26,7 +25,7 @@ import random
 import os # This is required to delete printed text
 import time
 from pathlib import Path
-from playsound3 import playsound
+from playsound3 import playsound 
 
 pathDir = Path(__file__).resolve().parent # This creates an automatic pathway that allows the program to play a sound
 
@@ -1128,6 +1127,7 @@ skipTime: bool = False
 knightBattle: bool = False
 bob: bool = False
 
+playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
 os.system("cls" if os.name == "nt" else "clear")
 print("Skip time.sleep()?")
 print("1 - Yes")
