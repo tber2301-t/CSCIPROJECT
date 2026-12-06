@@ -13,23 +13,42 @@ r"""
     Ctrl + C: Stops the program
 
     Toolbox:
-    os.system("cls" if os.name == "nt" else "clear" | Use this to clear the terminal
+    clear_terminal()| Use this to clear the terminal
     playsound(f"{pathDir}/[sound]", block=[bool]) | [sound] is the name of the sound file and [bool] is whether the program should be paused to play the sound or play in background as it continues running (Usually we put this to False).
     sPrint(String, float speed) | The lower the increment, the faster the line prints
     sleep(seconds) | The reason why I want you to use this instead of time.sleep() is so that if the user prefers not to wait, then they can skip it
     IMPORTANT NOTES:
-    Before running this program, make sure you have already typed in "pip install playsound3", unless you don't want sound for better experience.
+    Before running this program:
+    1. Install the required package by running:  
+       python3 -m pip install playsound3
+    2. Keep the Sounds folder in the same directory as this Python file.
+    3. Make sure all MP3 sound files are inside the Sounds folder.
 
 """
 import random
 import os # This is required to delete printed text 
+import subprocess
 import time
 from pathlib import Path
-try:
-    from playsound3 import playsound
-except:
-    pass
-pathDir = Path(__file__).resolve().parent # This creates an automatic pathway that allows the program to play a sound
+from playsound3 import playsound
+
+pathDir = Path(__file__).parent / "Sounds"
+
+def clear_terminal() -> None:
+    if os.name == "nt":
+        subprocess.run("cls", shell=True, check=False)
+    else:
+        subprocess.run(["clear"], check=False)
+
+def play_sound(filename: str) -> None:
+    """Play an MP3 when available; never interrupt the game if audio fails."""
+    sound_file = pathDir / filename
+    if playsound is None or not sound_file.is_file():
+        return
+    try:
+        playsound(str(sound_file), block=False)
+    except Exception:
+        pass
 
 
 # ============================================================
@@ -369,7 +388,7 @@ def run_day(day_number: int) -> None:  # day system function: Each day randomly 
         print("==================================================")
         print("Press ENTER to continue...")
         input()
-        os.system("cls" if os.name == "nt" else "clear")
+        clear_terminal()
 
         scenarioEncountered += 1
 
@@ -414,11 +433,11 @@ def TitleScreen():
     while answered == False:
         userInput = input("> ")
         if userInput == "1":
-            os.system("cls" if os.name == "nt" else "clear")
+            clear_terminal()
             answered = True
             introduction()
         elif userInput == "2":
-            os.system("cls" if os.name == "nt" else "clear")
+            clear_terminal()
             answered = True
             credits()
         else:
@@ -436,7 +455,7 @@ def credits():
         userInput = input("> ")
         if userInput == "1":
             answered = True
-            os.system("cls" if os.name == "nt" else "clear")
+            clear_terminal()
             TitleScreen()
         else:
             print("Invalid Response")
@@ -455,7 +474,7 @@ def introduction():
     print("==================================================")
     print("Press ENTER to begin your journey...")
     input()
-    os.system("cls" if os.name == "nt" else "clear")
+    clear_terminal()
     print("+----------------+")
     print("|     Day 1      |")
     print("+----------------+")
@@ -469,7 +488,7 @@ def introduction():
     print("==================================================")
     print("Press ENTER to continue...")
     input()
-    os.system("cls" if os.name == "nt" else "clear")
+    clear_terminal()
     # Prologue Scenario 1
     slowPrint("You packed your belongings and set out on a journey to find the Text")
     slowPrint("Excalibur. As you walk through the forest, you see a group of bandits")
@@ -514,8 +533,8 @@ def introduction():
     print("==================================================")
     print("Press ENTER to continue...")
     input()
-    os.system("cls" if os.name == "nt" else "clear")
-    # Prologue Secnario 2
+    clear_terminal()
+    # Prologue Scenario 2
     slowPrint("You entered a dungeon and managed to survive all the traps as you navigate")
     slowPrint("through the vast maze. On the final room, the Text Excalibur radiates brightly")
     slowPrint("as sunlight from the roof shines on it. However, there is a helpless ancient knight")
@@ -561,7 +580,7 @@ def introduction():
     input()
     if knightBattle == True:
         battle()
-    os.system("cls" if os.name == "nt" else "clear")
+    clear_terminal()
     # After Receiving the Excalibur
     print("You approached the Text Excalibur and pulled it out of the stone.")
     print("You had officially become the legend you always dreamed of. Now it is your choice on")
@@ -572,7 +591,7 @@ def introduction():
     print("==================================================")
     print("Press ENTER to continue your journey...")
     input()
-    os.system("cls" if os.name == "nt" else "clear")
+    clear_terminal()
     scenarioPicker()
 
 def scenarioPicker():
@@ -617,11 +636,11 @@ def ending():
     print("========================================================")
     print("Press ENTER to continue...")
     input()
-    os.system("cls" if os.name == "nt" else "clear")
+    clear_terminal()
     TitleScreen()
 
 def battle(): # WIP
-    os.system("cls" if os.name == "nt" else "clear")
+    clear_terminal()
     global knightBattle
     global bob
     global reputation
@@ -676,7 +695,7 @@ def battle(): # WIP
                     print(f"Knight's current HP: {knightHP}")
                     print(f"Your current HP: {playerHP}")
                     time.sleep(3)
-                    os.system("cls" if os.name == "nt" else "clear")
+                    clear_terminal()
                     print("-- THE ANCIENT KNIGHT --")
                     print(f"HP: {knightHP}")
                     print("")
@@ -725,7 +744,7 @@ def battle(): # WIP
                         print("")
                         print(f"Your current HP: {playerHP}")
                     time.sleep(3)
-                    os.system("cls" if os.name == "nt" else "clear")
+                    clear_terminal()
                     print("-- THE ANCIENT KNIGHT --")
                     print(f"HP: {knightHP}")
                     print("")
@@ -805,7 +824,7 @@ try:
     playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
 except:
     pass
-os.system("cls" if os.name == "nt" else "clear")
+clear_terminal()
 print("Skip time.sleep()?")
 print("1 - Yes")
 print("2 - No")
@@ -819,5 +838,5 @@ while answered == False:
         answered = True
     else:
         print("Invalid Response")
-os.system("cls" if os.name == "nt" else "clear")
+clear_terminal()
 TitleScreen()
