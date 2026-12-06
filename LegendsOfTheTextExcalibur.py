@@ -30,7 +30,19 @@ import os # This is required to delete printed text
 import subprocess
 import time
 from pathlib import Path
-from playsound3 import playsound
+# Allows game to run without having to installing playsound import
+try:
+    from playsound3 import playsound
+except ImportError:
+    playsound = None
+
+def play_sound(filename: str) -> None:
+    if playsound is None:
+        return
+    try:
+        playsound(str(pathDir / filename), block=False)
+    except Exception:
+        pass
 
 pathDir = Path(__file__).parent / "Sounds"
 
@@ -354,19 +366,13 @@ def run_scenario(random_scenario: int) -> None:
 
         if reputation_change > 0:
             print(f"Your reputation has increased! Current reputation: {reputation}")
-            try:
-                playsound(f"{pathDir}/ReputationIncreased", block=False)
-            except:
-                pass
+            play_sound(f"{pathDir}/ReputationIncreased")
         elif reputation_change < 0:
             if random_scenario == 6 and user_input == "3":
                 print(f"Your reputation has significantly decreased. Current reputation: {reputation}")
             else:
                 print(f"Your reputation has decreased. Current reputation: {reputation}")
-            try:
-                playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-            except:
-                pass
+                play_sound(f"{pathDir}/ReputationDecrease.mp3")
         else:
             print("Your reputation has not changed.")
         break
@@ -507,10 +513,7 @@ def introduction():
             reputation += 10
             sleep(2)
             print(f"Your reputation has increased! Current reputation: {reputation}")
-            try:
-                playsound(f"{pathDir}/ReputationIncreased.mp3", block=False)
-            except:
-                pass
+            play_sound(f"{pathDir}/ReputationIncreased.mp3")
             answered = True
         elif userInput == "2":
             slowPrint("You decide to ignore the situation and continue on your journey, leaving the villager to fend for themselves.")
@@ -522,10 +525,7 @@ def introduction():
             reputation -= 10
             sleep(2)
             print(f"Your reputation has decreased. Current reputation: {reputation}")
-            try:
-                playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-            except:
-                pass
+            play_sound(f"{pathDir}/ReputationDecrease.mp3")
             answered = True
         else:
             print("Invalid Response")
@@ -553,10 +553,7 @@ def introduction():
             reputation += 10
             sleep(2)
             print(f"Your reputation has increased! Current reputation: {reputation}")
-            try:
-                playsound(f"{pathDir}/ReputationIncreased.mp3", block=False)
-            except:
-                pass
+            play_sound(f"{pathDir}/ReputationIncreased.mp3")
             answered = True
         elif userInput == "2":
             global knightBattle
@@ -564,10 +561,7 @@ def introduction():
             reputation -= 30
             sleep(2)
             print(f"Your reputation has decreased. Current reputation: {reputation}")
-            try:
-                playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-            except:
-                pass
+            play_sound(f"{pathDir}/ReputationDecrease.mp3")
             answered = True
             knightBattle = True
             sleep(2)
@@ -714,10 +708,7 @@ def battle(): # WIP
                         sleep(2)
                         reputation += 20
                         print(f"Your reputation has increased! Current reputation: {reputation}")
-                        try:
-                            playsound(f"{pathDir}/ReputationIncreased.mp3", block=False)
-                        except:
-                            pass
+                        play_sound(f"{pathDir}/ReputationIncreased.mp3")
                         knightDefeated = True
                         knightBattle = False
                     time.sleep(3)
@@ -762,10 +753,7 @@ def battle(): # WIP
                 knightDefeated = True
                 reputation -= 20
                 print(f"Your reputation has decreased. Current reputation: {reputation}")
-                try:
-                    playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-                except:
-                    pass
+                play_sound(f"{pathDir}/ReputationDecrease.mp3")
                 time.sleep(3)
     if bob == True:
         print("")
@@ -820,10 +808,7 @@ skipTime: bool = False
 knightBattle: bool = False
 bob: bool = False
 
-try:
-    playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-except:
-    pass
+play_sound(f"{pathDir}/ReputationDecrease.mp3")
 clear_terminal()
 print("Skip time.sleep()?")
 print("1 - Yes")
