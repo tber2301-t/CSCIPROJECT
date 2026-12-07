@@ -1,5 +1,5 @@
-"""
-    CSCI-1011 Group Project II: Text Excalibur Adventure
+r"""
+ CSCI-1011 Group Project II: Text Excalibur Adventure
     Instructor: Daniel Runningen
     Names: Sumaya Mohamed, Andre Nguyen, Theodore Bervoski
     
@@ -13,681 +13,396 @@
     Ctrl + C: Stops the program
 
     Toolbox:
-    os.system("cls" if os.name == "nt" else "clear") | Use this to clear the terminal
+    clear_terminal()| Use this to clear the terminal
     playsound(f"{pathDir}/[sound]", block=[bool]) | [sound] is the name of the sound file and [bool] is whether the program should be paused to play the sound or play in background as it continues running (Usually we put this to False).
     sPrint(String, float speed) | The lower the increment, the faster the line prints
     sleep(seconds) | The reason why I want you to use this instead of time.sleep() is so that if the user prefers not to wait, then they can skip it
     IMPORTANT NOTES:
-    Before running this program, make sure you have already typed in "pip install playsound3", unless you don't want sound for better experience.
+    Before running this program:
+    1. Install the required package by running:  
+       python3 -m pip install playsound3
+    2. Keep the Sounds folder in the same directory as this Python file.
+    3. Make sure all MP3 sound files are inside the Sounds folder.
 
 """
 import random
-import os # This is required to delete printed text
+import os # This is required to delete printed text 
+import subprocess
 import time
 from pathlib import Path
+# Allows game to run without having to installing playsound import
 try:
     from playsound3 import playsound
-except:
-    pass
-pathDir = Path(__file__).resolve().parent # This creates an automatic pathway that allows the program to play a sound
+except ImportError:
+    playsound = None
+
+def play_sound(filename: str) -> None:
+    if playsound is None:
+        return
+    try:
+        playsound(str(pathDir / filename), block=False)
+    except Exception:
+        pass
+
+pathDir = Path(__file__).parent / "Sounds"
+
+def clear_terminal() -> None:
+    if os.name == "nt":
+        subprocess.run("cls", shell=True, check=False)
+    else:
+        subprocess.run(["clear"], check=False)
+
+def play_sound(filename: str) -> None:
+    """Play an MP3 when available; never interrupt the game if audio fails."""
+    sound_file = pathDir / filename
+    if playsound is None or not sound_file.is_file():
+        return
+    try:
+        playsound(str(sound_file), block=False)
+    except Exception:
+        pass
+
 
 # ============================================================
-# DICTIONARY
+# SCENARIO CLASS
 # ============================================================
 
-# This is our dictionary. Instead of having a huge if and elif
-# statement for every scenario, I put all the scenario information inside
-# one dictionary. Each number, like 1, 2, 3, and so on, represents a
-# scenario.
+class Scenario:
+    """One encounter with its story, choices, and reputation outcomes."""
+    def __init__(self, scenario: str, choices: list[str], outcomes: dict[str, tuple[str, int]]) -> None:
+        self.scenario = scenario
+        self.choices = choices
+        self.outcomes = outcomes
 
- 
-scenarios = {
-    1: {
-        "scenario": "\nA wizard can't open a jar of pickles. He wants Excalibur.",
-        "choices": [
-            "1 - pop the seal safely with the sword handle guard",
-            "2 - smash the jar completely into his lunch",
-            "3 - eat."
+    def show(self) -> None:
+        print(self.scenario)
+        print("Which option will you choose?")
+        for choice in self.choices:
+            print(choice)
+
+    def get_outcome(self, choice: str) -> tuple[str, int]:
+        return self.outcomes[choice]
+
+
+scenarios: list[Scenario] = [
+    Scenario(  # Scenario 1
+        "\nA wizard can't open a jar of pickles. He wants Excalibur.",
+        [
+            '1 - pop the seal safely with the sword handle guard',
+            '2 - smash the jar completely into his lunch',
+            '3 - eat.',
         ],
-        "outcomes": {
-            "1": ("WOW! The wizard gave you gold.", 10),
-            "2": ("Oh no! The glass shards poked the wizard's eye. He cursed you.", -10),
-            "3": ("You pulled out a piece of bread from your inventory and eat while staring blankly at the wizard. The wizard stares at you in confusion.", 0)
+        {
+            '1': ('WOW! The wizard gave you gold.', 10),
+            '2': ("Oh no! The glass shards poked the wizard's eye. He cursed you.", -10),
+            '3': ('You pulled out a piece of bread from your inventory and eat while staring blankly at the wizard. The wizard stares at you in confusion.', 0),
         }
-    },
-
-    2: {
-        "scenario": "A tavern guy says u used Excalibur to cut bread. Smh.",
-        "choices": [
+    ),
+    Scenario(  # Scenario 2
+        'A tavern guy says u used Excalibur to cut bread. Smh.',
+        [
             "1 - threaten to butter everyone's toast with it instead",
-            "2 - use Excalibur to clean your nasty fingernails"
+            '2 - use Excalibur to clean your nasty fingernails',
         ],
-        "outcomes": {
-            "1": ("The tavern laughs. Everyone feels comfortable around you now.", 10),
-            "2": (" Disgusting! Everyone is scared of you now.", -10)
+        {
+            '1': ('The tavern laughs. Everyone feels comfortable around you now.', 10),
+            '2': (' Disgusting! Everyone is scared of you now.', -10),
         }
-    },
-
-    3: {
-        "scenario": "\nA goblin thinks Excalibur is a toothpick and wants to rent it.",
-        "choices": [
-            "1 - say no but give him a normal tree twig",
-            "2 - charge him 50 gold coins and no refunds"
+    ),
+    Scenario(  # Scenario 3
+        '\nA goblin thinks Excalibur is a toothpick and wants to rent it.',
+        [
+            '1 - say no but give him a normal tree twig',
+            '2 - charge him 50 gold coins and no refunds',
         ],
-        "outcomes": {
-            "1": ("He liked the twig.", 10),
-            "2": ("Scammed a goblin. Not very admirable.", -10)
+        {
+            '1': ('He liked the twig.', 10),
+            '2': ('Scammed a goblin. Not very admirable.', -10),
         }
-    },
-
-    4: {
-        "scenario": "A super mad goose blocks a bridge. Excalibur wants to fight it lol.",
-        "choices": [
-            "1 - bow to the goose and walk the long way around",
-            "2 - fight the goose in an epic sword duel"
+    ),
+    Scenario(  # Scenario 4
+        'A super mad goose blocks a bridge. Excalibur wants to fight it lol.',
+        [
+            '1 - bow to the goose and walk the long way around',
+            '2 - fight the goose in an epic sword duel',
         ],
-        "outcomes": {
-            "1": ("You respected the goose. Unexpected.", 10),
-            "2": ("The goose stole your sword holder. L.", -10)
+        {
+            '1': ('You respected the goose. Unexpected.', 10),
+            '2': ('The goose stole your sword holder. L.', -10),
         }
-    },
-
-    5: {
-        "scenario": "\n Someone glued Excalibur to a massive rock while you slept.",
-        "choices": [
-            "1 - Stay calm and look for some glue remover",
-            "2 - Hunt down the culprit and slay them."
+    ),
+    Scenario(  # Scenario 5
+        '\n Someone glued Excalibur to a massive rock while you slept.',
+        [
+            '1 - Stay calm and look for some glue remover',
+            '2 - Hunt down the culprit and slay them.',
         ],
-        "outcomes": {
-            "1": ("Very mature of you. Rep up!", 10),
-            "2": ("oh, so you don't know how to take a joke either huh.", -10)
+        {
+            '1': ('Very mature of you. Rep up!', 10),
+            '2': ("oh, so you don't know how to take a joke either huh.", -10),
         }
-    },
-
-    6: {
-        "scenario": "\nA bard recites a poem but rhymes Excalibur with calendar.",
-        "choices": [
-            "1 - sigh loudly, take the bad poem, and tip him anyway",
-            "2 - Snatch his instrument and stomp on it.",
-            "3 - UNLEASH THE FULL POWER OF EXCALIBUR"
+    ),
+    Scenario(  # Scenario 6
+        '\nA bard recites a poem but rhymes Excalibur with calendar.',
+        [
+            '1 - sigh loudly, take the bad poem, and tip him anyway',
+            '2 - Snatch his instrument and stomp on it.',
+            '3 - UNLEASH THE FULL POWER OF EXCALIBUR',
         ],
-        "outcomes": {
-            "1": ("You supported his performance anyway. Good.", 10),
-            "2": ("RIP his lute.", -10),
-            "3": ("You unleashed the full power of excalibur to wipe out his pitiful existence. Everyone around you panics and runs away.", -50)
+        {
+            '1': ('You supported his performance anyway. Good.', 10),
+            '2': ('RIP his lute.', -10),
+            '3': ('You unleashed the full power of excalibur to wipe out his pitiful existence. Everyone around you panics and runs away.', -50),
         }
-    },
-
-    7: {
-        "scenario": "\nA powerful mage is spreading rumors about you around town because he wants Excalibur for himself.",
-        "choices": [
-            "1 - Invite him to the tavern and have a drink with him.",
-            "2 - Confront him about it and challenge him to a duel in the town square."
+    ),
+    Scenario(  # Scenario 7
+        '\nA powerful mage is spreading rumors about you around town because he wants Excalibur for himself.',
+        [
+            '1 - Invite him to the tavern and have a drink with him.',
+            '2 - Confront him about it and challenge him to a duel in the town square.',
         ],
-        "outcomes": {
-            "1": ("Good job! The rumors have died down.", 10),
-            "2": ("You killed him! Everyone avoids you now.", -10)
+        {
+            '1': ('Good job! The rumors have died down.', 10),
+            '2': ('You killed him! Everyone avoids you now.', -10),
         }
-    },
-
-    8: {
-        "scenario": "\nA witch wants to channel her energy through Excalibur to cast spells.",
-        "choices": [
-            "1 - Threaten to behead her on the spot for the audacity.",
-            "2 - Allow her to do it."
+    ),
+    Scenario(  # Scenario 8
+        '\nA witch wants to channel her energy through Excalibur to cast spells.',
+        [
+            '1 - Threaten to behead her on the spot for the audacity.',
+            '2 - Allow her to do it.',
         ],
-        "outcomes": {
-            "1": ("The witch backs off.", 10),
-            "2": ("The towns people don't trust you no more.", -10)
+        {
+            '1': ('The witch backs off.', 10),
+            '2': ("The towns people don't trust you no more.", -10),
         }
-    },
-
-    9: {
-        "scenario": "\nA soul shifter has run wild and is on a rampage stealing people's energy.",
-        "choices": [
-            "1 - Use Excalibur to off him.",
-            "2 - Let him go because he was your closest friend."
+    ),
+    Scenario(  # Scenario 9
+        "\nA soul shifter has run wild and is on a rampage stealing people's energy.",
+        [
+            '1 - Use Excalibur to off him.',
+            '2 - Let him go because he was your closest friend.',
         ],
-        "outcomes": {
-            "1": ("Yay! The towns people trust you again.", 10),
-            "2": ("You're not really liked in town at the moment.", -10)
+        {
+            '1': ('Yay! The towns people trust you again.', 10),
+            '2': ("You're not really liked in town at the moment.", -10),
         }
-    },
-
-    10: {
-        "scenario": "\nThe Unanimous Assembly is pressuring you to hand over the Excalibur.",
-        "choices": [
-            "1 - Challenge them for it.",
-            "2 - Hand it over."
+    ),
+    Scenario(  # Scenario 10
+        '\nThe Unanimous Assembly is pressuring you to hand over the Excalibur.',
+        [
+            '1 - Challenge them for it.',
+            '2 - Hand it over.',
         ],
-        "outcomes": {
-            "1": ("You won! You get to keep Excalibur", 10),
-            "2": ("You lost Excalibur. Whomp...", -10)
+        {
+            '1': ('You won! You get to keep Excalibur', 10),
+            '2': ('You lost Excalibur. Whomp...', -10),
         }
-    },
-
-    11: {
-        "scenario": "\nAn older, powerful mage has swapped bodies with his heir against his will and later killed him to avoid suspicion.",
-        "choices": [
+    ),
+    Scenario(  # Scenario 11
+        '\nAn older, powerful mage has swapped bodies with his heir against his will and later killed him to avoid suspicion.',
+        [
             "1 - Use Excalibur's magic to reveal the sorcery before they burn the body and kill the shifter.",
-            "2 - Feel sympathy for the old man and let it go."
+            '2 - Feel sympathy for the old man and let it go.',
         ],
-        "outcomes": {
-            "1": ("Good choice, you saved many from getting killed by him.", 10),
-            "2": ("The soul shifter ran wild and killed many. Everyone knows you let him go. You are now blacklisted.", -10)
+        {
+            '1': ('Good choice, you saved many from getting killed by him.', 10),
+            '2': ('The soul shifter ran wild and killed many. Everyone knows you let him go. You are now blacklisted.', -10),
         }
-    },
-
-    12: {
-        "scenario": "\nYou find a block of cheese to dense to cut with a normal knife.",
-        "choices": [
-            "1 - Slice it with excalibur and share it evenly with hungry townspeople.",
-            "2 - Catapult the heavy cheese block into your neighbor's open window."
+    ),
+    Scenario(  # Scenario 12
+        '\nYou find a block of cheese to dense to cut with a normal knife.',
+        [
+            '1 - Slice it with excalibur and share it evenly with hungry townspeople.',
+            "2 - Catapult the heavy cheese block into your neighbor's open window.",
         ],
-        "outcomes": {
-            "1": ("The townspeople were very grateful and threw you a feast.", 10),
-            "2": ("The cheese shattered the window and hit your neighbor making him very angry.", -10)
+        {
+            '1': ('The townspeople were very grateful and threw you a feast.', 10),
+            '2': ('The cheese shattered the window and hit your neighbor making him very angry.', -10),
         }
-    },
-
-    13: {
-        "scenario": "\nA beast blocks the road and demands a funny joke instead of a riddle.",
-        "choices": [
-            "1 - Use excalibur as a fake microphone to tell the joke.",
-            "2 - Poke its ribs with the scabbard until it leaves."
+    ),
+    Scenario(  # Scenario 13
+        '\nA beast blocks the road and demands a funny joke instead of a riddle.',
+        [
+            '1 - Use excalibur as a fake microphone to tell the joke.',
+            '2 - Poke its ribs with the scabbard until it leaves.',
         ],
-        "outcomes": {
-            "1": ("The beast roars with laughter and lets you pass.", 10),
-            "2": ("The beast bites your arm before leaving.", -10)
+        {
+            '1': ('The beast roars with laughter and lets you pass.', 10),
+            '2': ('The beast bites your arm before leaving.', -10),
         }
-    },
-
-    14: {
-        "scenario": "\nA villagers antique toaster is possessed by a bread burning demon.",
-        "choices": [
-            "1 - Use excalibur to safely trap the fire demon.",
-            "2 - Demand 50 gold coins from the owner before smashing the toaster."
+    ),
+    Scenario(  # Scenario 14
+        '\nA villagers antique toaster is possessed by a bread burning demon.',
+        [
+            '1 - Use excalibur to safely trap the fire demon.',
+            '2 - Demand 50 gold coins from the owner before smashing the toaster.',
         ],
-        "outcomes": {
-            "1": ("The fire demon is trapped and the antique is working again. The owner thanked you and gave you a pouch of gold coins in return.", 10),
-            "2": ("The toaster explodes and causes the whole house to catch on fire.", -10)
+        {
+            '1': ('The fire demon is trapped and the antique is working again. The owner thanked you and gave you a pouch of gold coins in return.', 10),
+            '2': ('The toaster explodes and causes the whole house to catch on fire.', -10),
         }
-    },
-
-    15: {
-        "scenario": "\nThe arrogant crown prince falls asleep exposed on a public park bench.",
-        "choices": [
-            "1 - Stand guard nearby and shade him using your outer cloak.",
+    ),
+    Scenario(  # Scenario 15
+        '\nThe arrogant crown prince falls asleep exposed on a public park bench.',
+        [
+            '1 - Stand guard nearby and shade him using your outer cloak.',
             "2 - Shave off half his royal mustache with excalibur's sharp edge.",
-            "3 - Ignore him."
+            '3 - Ignore him.',
         ],
-        "outcomes": {
-            "1": ("The prince wakes up refreshed and gives you a token.", 10),
-            "2": ("The prince wakes up screaming and orders your execution.", -10),
-            "3": ("You minded your own business and walked away.", 0)
+        {
+            '1': ('The prince wakes up refreshed and gives you a token.', 10),
+            '2': ('The prince wakes up screaming and orders your execution.', -10),
+            '3': ('You minded your own business and walked away.', 0),
         }
-    },
+    ),
+    Scenario(  # Scenario 16
+        "\nA sketchy merchant is selling plastic toys labelled 'Genuine Excalibur 2'.",
+        [
+            '1- Reveal your real blade to warn the gullible tourists.',
+            '2- Demand a 50% cut out of his scam profits to stay quiet.',
+        ],
+        {
+            '1': ('The tourists are admired by your honesty and offer to buy you lunch.', 10),
+            '2': ('The seller runs off with your share.', -10),
+        }
+    ),
+    Scenario(  # Scenario 17
+        '\nA child is sinking in quicksand that only releases people who tell secrets.',
+        [
+            '1- Extend your long sword hand to pull the child out.',
+            "2- Write down the kid's secrets for blackmail material.",
+        ],
+        {
+            '1': ('The child is safe.', 10),
+            '2': ('The child sinks completely. Not good.', -10),
+        }
+    ),
+    Scenario(  # Scenario 18
+        '\nYou find a magical puddle where gravity is revered, pulling things upward.',
+        [
+            '1- Plant Excalibur deeply to plant as a safety handrail.',
+            "2- Push a merchant's cart in and watch it float into space.",
+        ],
+        {
+            '1': ('Travelers pass by safely by holding onto your hilt.', 10),
+            '2': ('The poor merchant loses his entire life savings bcz of u.', -10),
+        }
+    ),
+    Scenario(  # Scenario 19
+        "\nYou're walking down the road and it suddenly starts raining pink glitter instead of snow.",
+        [
+            '1- Spin your sword like a helicopter to clear a path.',
+            "2- Throw blinding pink glitter into the guards' eyes.",
+        ],
+        {
+            '1': ('Great job! You helped a caravan of lost travelers to navigate through the storm.', 10),
+            '2': ('The blinded guards mistake each other for enemies and kill each other.', -10),
+        }
+    ),
+    Scenario(  # Scenario 20
+        '\nA massive wall of thorny vines blocks the highway, screaming when cut.',
+        [
+            '1- Tap a soft melody on the your steal to soothe it asleep.',
+            '2- Pour hot sauce directly on the roots to burn it out of the way.',
+        ],
+        {
+            '1': ('The vines calmly part opening up the path again.', 10),
+            '2': ('The vines scream louder, setting off a toxic smoke cloud.', -10),
+        }
+    ),
+    Scenario(  # Scenario 21
+        '\nAn opposing kingdom plans to raid your hometown. They do this to expand their land and wipe the town off the face of Earth.',
+        [
+            '1 - Arrange a peace treaty.',
+            '2 - UNLEASH THE FULL POWER OF THE EXCALIBUR.',
+            '3 - Challenge them to Steel Ball Run.',
+        ],
+        {
+            '1': ('You arrive to the opposing kingdom, and negotiate with them. It went out', 50),
+            '2': ('You arrive to the opposing kingdom, and channeled the full power of Excalibur, mercilessly destroying every structures and people in powerful blows.', -50),
+            '3': ('You arrive to the opposing kingdom, and challenged them on what you call a Steel Ball Run. They are confused on what you are trying to say.', 0),
+        }
+    ),
+    Scenario(  # Scenario 22
+        '\nA terrible street magician locked himself inside a chest by accident.',
+        [
+            '1- Pry open the chest hinges to save him from suffocating.',
+            '2- Push the chest into a bush so he can practice escaping.',
+        ],
+        {
+            '1': ('The magician gasps for air and gives you a magic card.', 10),
+            '2': ('The box falls into thorns, and the crowd boos you.', -10),
+        }
+    ),
+]
+# ============================================================
+# ACHIEVEMENT
+# ============================================================
 
-    16: {
-        "scenario": "\nA sketchy merchant is selling plastic toys labelled 'Genuine Excalibur 2'.",
-        "choices": [
-            "1- Reveal your real blade to warn the gullible tourists.",
-            "2- Demand a 50% cut out of his scam profits to stay quiet."
-        ],
-        "outcomes": {
-            "1": ("The tourists are admired by your honesty and offer to buy you lunch.", 10),
-            "2": ("The seller runs off with your share.", -10)
-        }
-    },
-
-    17: {
-        "scenario": "\nA child is sinking in quicksand that only releases people who tell secrets.",
-        "choices": [
-            "1- Extend your long sword hand to pull the child out.",
-            "2- Write down the kid's secrets for blackmail material."
-        ],
-        "outcomes": {
-            "1": ("The child is safe.", 10),
-            "2": ("The child sinks completely. Not good.", -10)
-        }
-    },
-
-    18: {
-        "scenario": "\nYou find a magical puddle where gravity is revered, pulling things upward.",
-        "choices": [
-            "1- Plant Excalibur deeply to plant as a safety handrail.",
-            "2- Push a merchant's cart in and watch it float into space."
-        ],
-        "outcomes": {
-            "1": ("Travelers pass by safely by holding onto your hilt.", 10),
-            "2": ("The poor merchant loses his entire life savings bcz of u.", -10)
-        }
-    },
-
-    19: {
-        "scenario": "\nYou're walking down the road and it suddenly starts raining pink glitter instead of snow.",
-        "choices": [
-            "1- Spin your sword like a helicopter to clear a path.",
-            "2- Throw blinding pink glitter into the guards' eyes."
-        ],
-        "outcomes": {
-            "1": ("Great job! You helped a caravan of lost travelers to navigate through the storm.", 10),
-            "2": ("The blinded guards mistake each other for enemies and kill each other.", -10)
-        }
-    },
-
-    20: {
-        "scenario": "\nA massive wall of thorny vines blocks the highway, screaming when cut.",
-        "choices": [
-            "1- Tap a soft melody on the your steal to soothe it asleep.",
-            "2- Pour hot sauce directly on the roots to burn it out of the way."
-        ],
-        "outcomes": {
-            "1": ("The vines calmly part opening up the path again.", 10),
-            "2": ("The vines scream louder, setting off a toxic smoke cloud.", -10)
-        }
-    },
-
-    21: {
-        "scenario": "\nAn opposing kingdom plans to raid your hometown. They do this to expand their land and wipe the town off the face of Earth.",
-        "choices": [
-            "1 - Arrange a peace treaty.",
-            "2 - UNLEASH THE FULL POWER OF THE EXCALIBUR.",
-            "3 - Challenge them to Steel Ball Run."
-        ],
-        "outcomes": {
-            "1": ("You arrive to the opposing kingdom, and negotiate with them. It went out", 50),
-            "2": ("You arrive to the opposing kingdom, and channeled the full power of Excalibur, mercilessly destroying every structures and people in powerful blows.", -50),
-            "3": ("You arrive to the opposing kingdom, and challenged them on what you call a Steel Ball Run. They are confused on what you are trying to say.", 0)
-        }
-    },
-
-    22: {
-        "scenario": "\nA terrible street magician locked himself inside a chest by accident.",
-        "choices": [
-            "1- Pry open the chest hinges to save him from suffocating.",
-            "2- Push the chest into a bush so he can practice escaping."
-        ],
-        "outcomes": {
-            "1": ("The magician gasps for air and gives you a magic card.", 10),
-            "2": ("The box falls into thorns, and the crowd boos you.", -10)
-        }
-    }
+achievements = {
+    "bandit":       "Outlaw - Joined The Bandits",
+    "kill_knight":  "Slayer - Kill The Knight",
+    "lose_fight":   "Rest in Pieces - You Lost",
+    "spare":        "Noble Warrior - Spared the Knight",
+    "No_enemies":   "I Have No Enemies - Reason With the Knight",
+    "always_healthy": "Always Healthy - Heal When at Full Health",
 }
 
-
+unlocked: set[str] = set()
+#prints achievements for the player
+def unlock(key: str) -> None:
+    if key in unlocked:
+        return
+    unlocked.add(key)
+    print(f"\n*** ACHIEVEMENT UNLOCKED: {achievements[key]} ***")
+    play_sound("Achievement.mp3")
+def show_achievements() -> None:
+    print("\nAchievements:")
+    for key, name in achievements.items():
+        print(f"  [{'X' if key in unlocked else ' '}] {name}")
 # ============================================================
 # FUNCTIONS
 # ============================================================
 
 # basically the reputation system upgraded
  
-def run_scenario(random_scenario: int):  # this function is basically responsible for running a scenario. It takes the random scenario number,
-    global reputation                    # finds that scenario in our dictionary, prints the description and choices, gets the player's answer, and changes the reputation.”
+def run_scenario(random_scenario: int) -> None:
+    """Show one encounter and apply its reputation change exactly once."""
+    global reputation
 
-    scenario = scenarios[random_scenario] #This line takes the random number and uses it to find the matching scenario in the dictionary.
+    if not 1 <= random_scenario <= len(scenarios):
+        raise ValueError("Scenario number is out of range")
 
-    print(scenario["scenario"])
-    print("Which option will you choose?")
-    
-    for choice in scenario["choices"]:
-        print(choice)
+    scenario = scenarios[random_scenario - 1]     # selects one of the 22 scenarios
+    scenario.show()      # Displays its description and choices
 
-    answered = False
-
-    while answered == False:
-        user_input = input("> ")
-
-        if user_input in scenario["outcomes"]:
-            outcome, reputation_change = scenario["outcomes"][user_input]
-
-            print("")
-
-            if random_scenario == 1 and user_input == "3":
-                print(outcome)
-                print("Your reputation has not changed.")
-
-            elif random_scenario == 2 and user_input == "2":
-                print(outcome)
-                reputation += reputation_change
-                print(f"Your reputation has decreased. Current reputation: {reputation}")
-                try:
-                    playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-                except:
-                    pass
-
-            elif random_scenario == 3:
-                print(outcome)
-
-                if user_input == "1":
-                    reputation += reputation_change
-                    print(f"Your reputation has increased! Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationIncreased", block=False)
-                    except:
-                        pass
-                else:
-                    reputation += reputation_change
-                    print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-                    except:
-                        pass
-
-            elif random_scenario == 4:
-                print(outcome)
-
-                if user_input == "1":
-                    reputation += reputation_change
-                    print(f"Your reputation has increased! Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationIncreased", block=False)
-                    except:
-                        pass
-                else:
-                    reputation += reputation_change
-                    print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-                    except:
-                        pass
-
-            elif random_scenario == 6 and user_input == "3":
-                print(outcome)
-                reputation += reputation_change
-                print(f"Your reputation has significantly decreased. Current reputation: {reputation}")
-                try:
-                    playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-                except:
-                    pass
-
-            elif random_scenario == 7:
-                print(outcome)
-                reputation += reputation_change
-
-                if user_input == "1":
-                    print(f"Your reputation has increased! Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationIncreased", block=False)
-                    except:
-                        pass
-                else:
-                    print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-                    except:
-                        pass
-
-            elif random_scenario == 8:
-                print(outcome)
-                reputation += reputation_change
-
-                if user_input == "1":
-                    print(f"Your reputation has increased! Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationIncreased", block=False)
-                    except:
-                        pass
-                else:
-                    print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-                    except:
-                        pass
-            elif random_scenario == 9:
-                print(outcome)
-                reputation += reputation_change
-
-                if user_input == "1":
-                    print(f"Your reputation has increased! Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationIncreased", block=False)
-                    except:
-                        pass
-                else:
-                    print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-                    except:
-                        pass
-
-            elif random_scenario == 10:
-                print(outcome)
-                reputation += reputation_change
-
-                if user_input == "1":
-                    print(f"Your reputation has increased! Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationIncreased", block=False)
-                    except:
-                        pass
-                else:
-                    print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-                    except:
-                        pass
-
-            elif random_scenario == 11:
-                print(outcome)
-                reputation += reputation_change
-
-                if user_input == "1":
-                    print(f"Your reputation has increased! Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationIncreased", block=False)
-                    except:
-                        pass
-                else:
-                    print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-                    except:
-                        pass
-
-            elif random_scenario == 12:
-                print(outcome)
-                reputation += reputation_change
-
-                if user_input == "1":
-                    print(f"Your reputation has increased! Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationIncreased", block=False)
-                    except:
-                        pass
-                else:
-                    print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-                    except:
-                        pass
-
-            elif random_scenario == 13:
-                print(outcome)
-                reputation += reputation_change
-
-                if user_input == "1":
-                    print(f"Your reputation has increased! Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationIncreased", block=False)
-                    except:
-                        pass
-                else:
-                    print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-                    except:
-                        pass
-
-            elif random_scenario == 14:
-                print(outcome)
-                reputation += reputation_change
-
-                if user_input == "1":
-                    print(f"Your reputation has increased! Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationIncreased", block=False)
-                    except:
-                        pass
-                else:
-                    print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-                    except:
-                        pass
-
-            elif random_scenario == 15 and user_input == "3":
-                print(outcome)
-                print("Your reputation has not changed.")
-                answered = True
-
-            elif random_scenario == 16:
-                print(outcome)
-                reputation += reputation_change
-
-                if user_input == "1":
-                    print(f"Your reputation has increased! Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationIncreased", block=False)
-                    except:
-                        pass
-                else:
-                    print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-                    except:
-                        pass
-
-            elif random_scenario == 17:
-                print(outcome)
-                reputation += reputation_change
-
-                if user_input == "1":
-                    print(f"Your reputation has increased! Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationIncreased", block=False)
-                    except:
-                        pass
-                else:
-                    print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-                    except:
-                        pass
-
-            elif random_scenario == 18:
-                print(outcome)
-                reputation += reputation_change
-
-                if user_input == "1":
-                    print(f"Your reputation has increased! Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationIncreased", block=False)
-                    except:
-                        pass
-                else:
-                    print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-                    except:
-                        pass
-
-            elif random_scenario == 19:
-                print(outcome)
-                reputation += reputation_change
-
-                if user_input == "1":
-                    print(f"Your reputation has increased! Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationIncreased", block=False)
-                    except:
-                        pass
-                else:
-                    print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-                    except:
-                        pass
-
-            elif random_scenario == 20:
-                print(outcome)
-                reputation += reputation_change
-
-                if user_input == "1":
-                    print(f"Your reputation has increased! Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationIncreased", block=False)
-                    except:
-                        pass
-                else:
-                    print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-                    except:
-                        pass
-
-            elif random_scenario == 21:
-                print(outcome)
-                reputation += reputation_change
-
-                if user_input == "1":
-                    print(f"Your reputation has increased! Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationIncreased", block=False)
-                    except:
-                        pass
-                elif user_input == "2":
-                    print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-                    except:
-                        pass
-                else:
-                    print("Your reputation did not change")
-
-            elif random_scenario == 22:
-                print(outcome)
-                reputation += reputation_change
-
-                if user_input == "1":
-                    print(f"Your reputation has increased! Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationIncreased", block=False)
-                    except:
-                        pass
-                else:
-                    print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-                    except:
-                        pass
-
-            else:
-                print(outcome)
-                reputation += reputation_change
-
-                if reputation_change > 0:
-                    print(f"Your reputation has increased! Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationIncreased", block=False)
-                    except:
-                        pass
-                elif reputation_change < 0:
-                    print(f"Your reputation has decreased. Current reputation: {reputation}")
-                    try:
-                        playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-                    except:
-                        pass
-                else:
-                    print("Your reputation has not changed.")
-
-            answered = True
-
-        else:
+    while True:
+        user_input = input("> ").strip()    # Gets the player's choice
+        if user_input not in scenario.outcomes:
             print("Invalid Response")
+            continue
+
+        outcome, reputation_change = scenario.get_outcome(user_input)
+        print("")
+        print(outcome)
+        reputation += reputation_change        # Updates the reputation EXACTLY once
+
+        if reputation_change > 0:
+            print(f"Your reputation has increased! Current reputation: {reputation}")
+            play_sound(f"{pathDir}/ReputationIncreased")
+        elif reputation_change < 0:
+            if random_scenario == 6 and user_input == "3":
+                print(f"Your reputation has significantly decreased. Current reputation: {reputation}")
+            else:
+                print(f"Your reputation has decreased. Current reputation: {reputation}")
+                play_sound(f"{pathDir}/ReputationDecrease.mp3")
+        else:
+            print("Your reputation has not changed.")
+        break
 
 
-def run_day(day_number):  # day system function: Each day randomly chooses between 3 and 5 scenarios, just like our original game did.
+def run_day(day_number: int) -> None:  # day system function: Each day randomly chooses between 3 and 5 scenarios, just like our original game did.
     print("+----------------+")
     print(f"|     Day {day_number}      |")
     print("+----------------+")
@@ -703,16 +418,16 @@ def run_day(day_number):  # day system function: Each day randomly chooses betwe
         print("==================================================")
         print("Press ENTER to continue...")
         input()
-        os.system("cls" if os.name == "nt" else "clear")
+        clear_terminal()
 
         scenarioEncountered += 1
 
-def sleep(duration):
+def sleep(duration: float) -> None:
     global skipTime
     if skipTime == False:
         time.sleep(duration)
 
-def slowPrint(text, delay=0.02):
+def slowPrint(text: str, delay: float = 0.02):
     global skipTime
     if skipTime == True:
         print(text)
@@ -748,11 +463,11 @@ def TitleScreen():
     while answered == False:
         userInput = input("> ")
         if userInput == "1":
-            os.system("cls" if os.name == "nt" else "clear")
+            clear_terminal()
             answered = True
             introduction()
         elif userInput == "2":
-            os.system("cls" if os.name == "nt" else "clear")
+            clear_terminal()
             answered = True
             credits()
         else:
@@ -770,7 +485,7 @@ def credits():
         userInput = input("> ")
         if userInput == "1":
             answered = True
-            os.system("cls" if os.name == "nt" else "clear")
+            clear_terminal()
             TitleScreen()
         else:
             print("Invalid Response")
@@ -789,7 +504,7 @@ def introduction():
     print("==================================================")
     print("Press ENTER to begin your journey...")
     input()
-    os.system("cls" if os.name == "nt" else "clear")
+    clear_terminal()
     print("+----------------+")
     print("|     Day 1      |")
     print("+----------------+")
@@ -803,7 +518,7 @@ def introduction():
     print("==================================================")
     print("Press ENTER to continue...")
     input()
-    os.system("cls" if os.name == "nt" else "clear")
+    clear_terminal()
     # Prologue Scenario 1
     slowPrint("You packed your belongings and set out on a journey to find the Text")
     slowPrint("Excalibur. As you walk through the forest, you see a group of bandits")
@@ -822,10 +537,7 @@ def introduction():
             reputation += 10
             sleep(2)
             print(f"Your reputation has increased! Current reputation: {reputation}")
-            try:
-                playsound(f"{pathDir}/ReputationIncreased.mp3", block=False)
-            except:
-                pass
+            play_sound(f"{pathDir}/ReputationIncreased.mp3")
             answered = True
         elif userInput == "2":
             slowPrint("You decide to ignore the situation and continue on your journey, leaving the villager to fend for themselves.")
@@ -837,10 +549,8 @@ def introduction():
             reputation -= 10
             sleep(2)
             print(f"Your reputation has decreased. Current reputation: {reputation}")
-            try:
-                playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-            except:
-                pass
+            play_sound(f"{pathDir}/ReputationDecrease.mp3")
+            unlock("bandit")
             answered = True
         else:
             print("Invalid Response")
@@ -848,8 +558,8 @@ def introduction():
     print("==================================================")
     print("Press ENTER to continue...")
     input()
-    os.system("cls" if os.name == "nt" else "clear")
-    # Prologue Secnario 2
+    clear_terminal()
+    # Prologue Scenario 2
     slowPrint("You entered a dungeon and managed to survive all the traps as you navigate")
     slowPrint("through the vast maze. On the final room, the Text Excalibur radiates brightly")
     slowPrint("as sunlight from the roof shines on it. However, there is a helpless ancient knight")
@@ -868,10 +578,8 @@ def introduction():
             reputation += 10
             sleep(2)
             print(f"Your reputation has increased! Current reputation: {reputation}")
-            try:
-                playsound(f"{pathDir}/ReputationIncreased.mp3", block=False)
-            except:
-                pass
+            play_sound(f"{pathDir}/ReputationIncreased.mp3")
+            unlock("spare")
             answered = True
         elif userInput == "2":
             global knightBattle
@@ -879,10 +587,8 @@ def introduction():
             reputation -= 30
             sleep(2)
             print(f"Your reputation has decreased. Current reputation: {reputation}")
-            try:
-                playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-            except:
-                pass
+            play_sound(f"{pathDir}/ReputationDecrease.mp3")
+            unlock("kill_knight")
             answered = True
             knightBattle = True
             sleep(2)
@@ -895,7 +601,7 @@ def introduction():
     input()
     if knightBattle == True:
         battle()
-    os.system("cls" if os.name == "nt" else "clear")
+    clear_terminal()
     # After Receiving the Excalibur
     print("You approached the Text Excalibur and pulled it out of the stone.")
     print("You had officially become the legend you always dreamed of. Now it is your choice on")
@@ -906,7 +612,7 @@ def introduction():
     print("==================================================")
     print("Press ENTER to continue your journey...")
     input()
-    os.system("cls" if os.name == "nt" else "clear")
+    clear_terminal()
     scenarioPicker()
 
 def scenarioPicker():
@@ -951,11 +657,11 @@ def ending():
     print("========================================================")
     print("Press ENTER to continue...")
     input()
-    os.system("cls" if os.name == "nt" else "clear")
+    clear_terminal()
     TitleScreen()
 
 def battle(): # WIP
-    os.system("cls" if os.name == "nt" else "clear")
+    clear_terminal()
     global knightBattle
     global bob
     global reputation
@@ -1010,7 +716,7 @@ def battle(): # WIP
                     print(f"Knight's current HP: {knightHP}")
                     print(f"Your current HP: {playerHP}")
                     time.sleep(3)
-                    os.system("cls" if os.name == "nt" else "clear")
+                    clear_terminal()
                     print("-- THE ANCIENT KNIGHT --")
                     print(f"HP: {knightHP}")
                     print("")
@@ -1029,10 +735,8 @@ def battle(): # WIP
                         sleep(2)
                         reputation += 20
                         print(f"Your reputation has increased! Current reputation: {reputation}")
-                        try:
-                            playsound(f"{pathDir}/ReputationIncreased.mp3", block=False)
-                        except:
-                            pass
+                        play_sound(f"{pathDir}/ReputationIncreased.mp3")
+                        unlock("No_enemies")
                         knightDefeated = True
                         knightBattle = False
                     time.sleep(3)
@@ -1040,6 +744,7 @@ def battle(): # WIP
                 elif userInput == "3":
                     if playerHP >= 100:
                         print("Your health is already full.")
+                        unlock("always_healthy")
                     else:
                         healAmount = random.randint(10, 25)
                         playerHP += healAmount
@@ -1059,7 +764,7 @@ def battle(): # WIP
                         print("")
                         print(f"Your current HP: {playerHP}")
                     time.sleep(3)
-                    os.system("cls" if os.name == "nt" else "clear")
+                    clear_terminal()
                     print("-- THE ANCIENT KNIGHT --")
                     print(f"HP: {knightHP}")
                     print("")
@@ -1077,10 +782,7 @@ def battle(): # WIP
                 knightDefeated = True
                 reputation -= 20
                 print(f"Your reputation has decreased. Current reputation: {reputation}")
-                try:
-                    playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-                except:
-                    pass
+                play_sound(f"{pathDir}/ReputationDecrease.mp3")
                 time.sleep(3)
     if bob == True:
         print("")
@@ -1106,6 +808,7 @@ def death():
     global bob
     knightBattle = False
     bob = False
+    unlock("lose_fight")
     slowPrint("You have been defeated in battle, and your journey has come to an end. Your name will be remembered as a cautionary tale, a warning to those who would seek power without considering the consequences.")
     sleep(2)
     print("")
@@ -1135,11 +838,8 @@ skipTime: bool = False
 knightBattle: bool = False
 bob: bool = False
 
-try:
-    playsound(f"{pathDir}/ReputationDecrease.mp3", block=False)
-except:
-    pass
-os.system("cls" if os.name == "nt" else "clear")
+play_sound(f"{pathDir}/ReputationDecrease.mp3")
+clear_terminal()
 print("Skip time.sleep()?")
 print("1 - Yes")
 print("2 - No")
@@ -1153,5 +853,5 @@ while answered == False:
         answered = True
     else:
         print("Invalid Response")
-os.system("cls" if os.name == "nt" else "clear")
+clear_terminal()
 TitleScreen()
