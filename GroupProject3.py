@@ -313,7 +313,31 @@ scenarios: list[Scenario] = [
 # COLORS (for fun lol)
 # ============================================================
 
+# ============================================================
+# ACHIEVEMENT
+# ============================================================
 
+achievements = {
+    "bandit":       "Outlaw - Joined The Bandits",
+    "kill_knight":  "Slayer - Kill The Knight",
+    "lose_fight":   "Rest in Pieces - You Lost",
+    "spare":        "Noble Warrior - Spared the Knight",
+    "No_enemies":   "I Have No Enemies - Reason With the Knight",
+    "always_healthy": "Always Healthy - Heal When at Full Health",
+}
+
+unlocked: set[str] = set()
+#prints achievements for the player
+def unlock(key: str) -> None:
+    if key in unlocked:
+        return
+    unlocked.add(key)
+    print(f"\n*** ACHIEVEMENT UNLOCKED: {achievements[key]} ***")
+    playsound(f"{pathDir}/Achievement.mp3", block=False)
+def show_achievements() -> None:
+    print("\nAchievements:")
+    for key, name in achievements.items():
+        print(f"  [{'X' if key in unlocked else ' '}] {name}")
 
 # ============================================================
 # FUNCTIONS
@@ -504,6 +528,7 @@ def introduction():
             sleep(2)
             print(f"Your reputation has decreased. Current reputation: {reputation}")
             soundPlay("ReputationDecrease")
+            unlock("bandit")
             answered = True
         else:
             print("Invalid Response")
@@ -532,6 +557,7 @@ def introduction():
             sleep(2)
             print(f"Your reputation has increased! Current reputation: {reputation}")
             soundPlay("ReputationIncreased")
+            unlock("spare")
             answered = True
         elif userInput == "2":
             global knightBattle
@@ -540,6 +566,7 @@ def introduction():
             sleep(2)
             print(f"Your reputation has decreased. Current reputation: {reputation}")
             soundPlay("ReputationDecrease")
+            unlock("kill_knight")
             answered = True
             knightBattle = True
             sleep(2)
@@ -691,6 +718,7 @@ def battle(): # WIP
                         reputation += 20
                         print(f"Your reputation has increased! Current reputation: {reputation}")
                         soundPlay("ReputationIncreased")
+                        unlock("No_enemies")
                         knightDefeated = True
                         knightBattle = False
                     time.sleep(3)
@@ -703,6 +731,7 @@ def battle(): # WIP
                 elif userInput == "3":
                     if playerHP >= 100:
                         print("Your health is already full.")
+                        unlock("always_healthy")
                     else:
                         healAmount = random.randint(10, 25)
                         playerHP += healAmount
@@ -840,6 +869,7 @@ def death():
     bob = False
     angryGoose = False
     slowPrint("You have been defeated in battle, and your journey has come to an end. Your name will be remembered as a cautionary tale, a warning to those who would seek power without considering the consequences.")
+    unlock("lose_fight")
     sleep(2)
     print("")
     slowPrint("...YOU DIED", 0.1)
