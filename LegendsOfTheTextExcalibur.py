@@ -52,16 +52,6 @@ def clear_terminal() -> None:
     else:
         subprocess.run(["clear"], check=False)
 
-def play_sound(filename: str) -> None:
-    """Play an MP3 when available; never interrupt the game if audio fails."""
-    sound_file = pathDir / filename
-    if playsound is None or not sound_file.is_file():
-        return
-    try:
-        playsound(str(sound_file), block=False)
-    except Exception:
-        pass
-
 
 # ============================================================
 # SCENARIO CLASS
